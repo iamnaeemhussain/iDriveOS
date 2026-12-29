@@ -70,6 +70,24 @@ jobs:
           path: build-ci.log
           if-no-files-found: ignore
 
+      # Comentario en el PR con TODOS los errores (las anotaciones tienen tope):
+      # deja ver la lista completa sin descargar el ZIP de logs. (iDriveOS)
+      - name: Errores en el PR
+        if: failure() && github.event.pull_request.number
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          log="$RUNNER_TEMP/build.log"
+          [ -f "$log" ] || exit 0
+          {
+            echo "### CI: errores de este build (commit ${{ github.sha }})"
+            echo '```'
+            grep -E "^e: |error:|FAILED" "$log" | head -120
+            echo '```'
+          } > /tmp/errores.md
+          gh pr comment "$PR_NUMBER" --body-file /tmp/errores.md || true
+
       - name: Presupuesto de tamaño
         run: |
           apk=app/build/outputs/apk/github/release/app-github-release.apk
