@@ -26,6 +26,20 @@ jobs:
       - name: Compilar, lint y pruebas
         run: ./gradlew assemblePlayDebug assembleGithubRelease :benchmark:assembleBenchmark lint test --console=plain
 
+      # APKs descargables para probar en un dispositivo (iDriveOS): se suben aunque
+      # lint o las pruebas fallen, para poder instalar esta compilación tal cual.
+      # Ojo: sin llave real en CI, el APK de release sale firmado con la llave de
+      # depuración (respaldo del build); sirve para probar, no para publicar.
+      - name: APKs para probar
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: idriveos-test-apks
+          path: |
+            app/build/outputs/apk/github/release/app-github-release.apk
+            app/build/outputs/apk/play/debug/app-play-debug.apk
+          if-no-files-found: warn
+
       - name: Presupuesto de tamaño
         run: |
           apk=app/build/outputs/apk/github/release/app-github-release.apk
