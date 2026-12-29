@@ -5,6 +5,8 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Build
 import android.os.Environment
+import com.irvingguerra.litedash.feature.dashboard.HostWidgetData
+import com.irvingguerra.litedash.feature.dashboard.mapHostWidgets
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.EOFException
@@ -78,16 +80,21 @@ internal object Backup {
         return stores + (PrefKeys.FILE to cleaned)
     }
 
-    /** Los `layout` de un JSON de perfiles/diseños (la página de [putPage] y, en perfiles, cada una de `pages`) sin su número de widget. */
+    /**
+     * Los `layout` de un JSON de perfiles/diseños (la página de [putPage] y, en perfiles, cada una de `pages`) sin su
+     * número de widget. Se hace con las funciones puras del tablero ([mapHostWidgets] con [HostWidgetData.forDesign],
+     * lo mismo que envuelve `HostWidgets.forDesign`) y no a través de ese objeto: exportar no debe despertarlo
+     * (al cargarse crea un Handler y un ejecutor que un respaldo no necesita).
+     */
     internal fun sanitizeStoredLayouts(text: String): String = runCatching {
         val items = JSONArray(text)
         for (i in 0 until items.length()) {
             val item = items.optJSONObject(i) ?: continue
-            item.optString("layout").takeIf { it.isNotEmpty() }?.let { item.put("layout", HostWidgets.forDesign(it)) }
+            item.optString("layout").takeIf { it.isNotEmpty() }?.let { item.put("layout", mapHostWidgets(it, HostWidgetData::forDesign)) }
             item.optJSONArray("pages")?.let { pages ->
                 for (j in 0 until pages.length()) {
                     val page = pages.optJSONObject(j) ?: continue
-                    page.optString("layout").takeIf { it.isNotEmpty() }?.let { page.put("layout", HostWidgets.forDesign(it)) }
+                    page.optString("layout").takeIf { it.isNotEmpty() }?.let { page.put("layout", mapHostWidgets(it, HostWidgetData::forDesign)) }
                 }
             }
         }
