@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dashboard_remove">Видалити віджет</string>
+    <string name="dashboard_card">Картка ввімк./вимк.</string>
+    <string name="dashboard_settings">Параметри віджета</string>
+    <string name="dashboard_move">Перемістити на іншу сторінку</string>
+    <string name="dashboard_resize">Змінити розмір</string>
+</resources>

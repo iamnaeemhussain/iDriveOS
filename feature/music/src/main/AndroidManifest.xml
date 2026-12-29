@@ -1,0 +1,68 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Para saber qué apps de música hay instaladas (las que ofrecen su biblioteca). -->
+    <queries>
+        <intent>
+            <action android:name="android.media.browse.MediaBrowserService" />
+        </intent>
+        <!-- Las que se declaran app de música sin ofrecer su biblioteca. -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.APP_MUSIC" />
+        </intent>
+        <!-- Reproductores que aceptan el botón de play (los de USB y Bluetooth de la pantalla). -->
+        <intent>
+            <action android:name="android.intent.action.MEDIA_BUTTON" />
+        </intent>
+        <!-- Apps de Bluetooth de marca (chip propio): para reconocer la familia en los reportes. -->
+        <package android:name="com.syu.bt" />
+        <package android:name="com.syu.ms" />
+        <package android:name="com.fyt.bt" />
+        <package android:name="com.tw.bt" />
+        <package android:name="com.tw.service" />
+        <package android:name="com.ts.bt" />
+        <package android:name="com.microntek.bt" />
+        <package android:name="com.goodocom.gocsdk" />
+        <package android:name="com.autochips.bluetooth" />
+        <package android:name="com.yftech.service.bluetooth" />
+        <!-- La radio de las pantallas NWD: su sintonizador y el kernel que elige qué suena. -->
+        <package android:name="com.nwd.radio.service" />
+        <package android:name="com.nwd.kernel" />
+        <!-- Pantallas NWD: su servicio de Bluetooth (órdenes a la música del celular) y el de ajustes (ecualizador). -->
+        <package android:name="com.bt.bc03" />
+        <package android:name="com.nwd.setting.service" />
+        <!-- Radio FM de las pantallas Hengchen (HCN): su servicio FMPlugService. -->
+        <package android:name="com.hcn.autoradio" />
+        <!-- Apps de Bluetooth de fábrica sin perfil que se pueden exportar para soporte (Android 11+ no las deja ver). -->
+        <package android:name="com.spd.bt" />
+        <package android:name="com.imotor.btmusic" />
+        <package android:name="com.carsyso.bluetooth" />
+        <package android:name="com.qf.bluetooth" />
+        <package android:name="android.car.app.bt" />
+    </queries>
+    <!-- Algunas radios HCN piden este permiso para hablar con su servicio (si es de firma, no se concede y no pasa nada). -->
+    <uses-permission android:name="hcn.permission.FM_PLUG_SERVICE" />
+    <!-- El nombre del celular conectado por Bluetooth (la pieza lo muestra cuando la app no manda la canción). -->
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <!-- Vincular el celular desde Ajustes: buscar (Android 12+, nunca ligado a la ubicación) y emparejar. -->
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+    <application>
+        <!--
+            Existe para que el usuario pueda dar "acceso a notificaciones": con
+            ese permiso Android deja leer qué suena en otras apps. De los avisos
+            solo se miran el de la app de navegación (la siguiente vuelta) y los
+            de las apps de Bluetooth y radio enlazadas (qué suena) y, con las
+            insignias prendidas, de qué app es cada aviso (sin leerlo); no se
+            guarda nada.
+        -->
+        <service
+            android:name="com.irvingguerra.litedash.feature.musica.ServicioMusica"
+            android:exported="false"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>
