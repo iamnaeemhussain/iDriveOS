@@ -58,7 +58,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.unit.toDp
 import androidx.core.content.ContextCompat
 import androidx.core.location.LocationListenerCompat
 import com.irvingguerra.litedash.core.ui.CardOrBare
@@ -293,7 +292,7 @@ fun CompassTile() {
                         )
                     }
                     // Los puntos cardinales viajan con el anillo: el que queda arriba es hacia donde vas.
-                    val letterSize = (size.minDimension.toDp().value / 11f).coerceIn(9f, 13f)
+                    val letterSize = (size.minDimension / this.density / 11f).coerceIn(9f, 13f)
                     val letterStyle = TextStyle(color = c.text, fontSize = letterSize.sp, fontWeight = FontWeight.SemiBold)
                     points.forEachIndexed { index, text ->
                         val angle = Math.toRadians((index * 45f - heading).toDouble())
