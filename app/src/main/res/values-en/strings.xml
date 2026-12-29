@@ -221,7 +221,6 @@
     <string name="tile_card_alpha">This card's opacity</string>
     <string name="tile_card_alpha_auto">App default</string>
     <string name="tile_restore_defaults">Reset this tile</string>
-    <string name="factory_look">App color</string>
     <string name="clock_size">Clock size</string>
     <string name="clock_size_auto">Fit</string>
     <string name="clock_bold">Bold clock</string>
@@ -1101,9 +1100,6 @@
     <string name="option_show_wifi">Show Wi-Fi</string>
     <string name="option_show_bluetooth">Show Bluetooth</string>
     <string name="compass_unavailable">This screen has no compass.</string>
-    <string-array name="compass_points">
-        <item>N</item><item>NE</item><item>E</item><item>SE</item><item>S</item><item>SW</item><item>W</item><item>NW</item>
-    </string-array>
     <string name="device_unavailable">No readable battery.</string>
     <string name="device_full">Full</string>
     <string name="device_charging">Charging…</string>

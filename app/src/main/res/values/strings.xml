@@ -222,7 +222,6 @@
     <string name="tile_card_alpha">Opacidad de esta tarjeta</string>
     <string name="tile_card_alpha_auto">La de la app</string>
     <string name="tile_restore_defaults">Restablecer esta pieza</string>
-    <string name="factory_look">El color de la app</string>
     <string name="clock_size">Tamaño de la hora</string>
     <string name="clock_size_auto">El que cabe</string>
     <string name="clock_bold">Hora en negrita</string>
@@ -1133,9 +1132,6 @@
     <string name="option_show_wifi">Enseñar el Wi-Fi</string>
     <string name="option_show_bluetooth">Enseñar el Bluetooth</string>
     <string name="compass_unavailable">Esta pantalla no tiene brújula.</string>
-    <string-array name="compass_points">
-        <item>N</item><item>NE</item><item>E</item><item>SE</item><item>S</item><item>SO</item><item>O</item><item>NO</item>
-    </string-array>
     <string name="device_unavailable">Sin batería legible.</string>
     <string name="device_full">Cargada</string>
     <string name="device_charging">Cargando…</string>
