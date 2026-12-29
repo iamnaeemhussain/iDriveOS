@@ -60,7 +60,7 @@ jobs:
           emit() { while IFS= read -r line; do line=${line//%/\%25}; echo "::error::$line"; done; }
           # Bloque completo de "What went wrong" (ahí vive la causa de aapt2/Gradle)
           awk '/^\* What went wrong:/{f=1} f{print} f&&/^$/{c++} c==2{exit}' "$log" | emit || true
-          grep -iE "aapt|error:|not found|duplicate|caused by|non-zero|failed linking|invalid" "$log" | head -15 | emit || true
+          grep -E "^e: |error:|FAILED|aapt|not found|duplicate|caused by|non-zero|failed linking|invalid|Lint found" "$log" | head -15 | emit || true
 
       - name: Log completo (artifact)
         if: always()

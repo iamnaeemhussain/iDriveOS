@@ -206,7 +206,7 @@
     <string name="profiles_help">Save the layout of all your pages under a name and come back to it with one tap. A profile only changes the layout: the app colors and Design stay as they are.</string>
     <string name="profiles_apply">Apply</string>
     <string name="profiles_rename">Rename</string>
-    <string name="profiles_empty">You don't have any profiles yet. Save the current layout under a name to come back to it whenever you want.</string>
+    <string name="profiles_empty">You don\'t have any profiles yet. Save the current layout under a name to come back to it whenever you want.</string>
     <string name="profiles_save_current">Save current layout</string>
     <string name="profiles_applied">Profile applied.</string>
     <string name="profiles_undo">Undo</string>
@@ -217,8 +217,8 @@
     <string name="profiles_factory_title">Reset to the factory layout?</string>
     <string name="profiles_factory_message">Leaves a single page with the layout recommended for your screen. Your current layout is replaced; use Undo to get it back.</string>
     <string name="profiles_factory_confirm">Reset</string>
-    <string name="tile_card_title">This tile's card</string>
-    <string name="tile_card_alpha">This card's opacity</string>
+    <string name="tile_card_title">This tile\'s card</string>
+    <string name="tile_card_alpha">This card\'s opacity</string>
     <string name="tile_card_alpha_auto">App default</string>
     <string name="tile_restore_defaults">Reset this tile</string>
     <string name="clock_size">Clock size</string>
@@ -1086,12 +1086,12 @@
     <string name="tile_compass">Compass</string>
     <string name="tile_compass_help">Which way the screen points, in degrees and the cardinal point.</string>
     <string name="tile_device">Battery</string>
-    <string name="tile_device_help">The screen's battery: percentage, whether it is charging and with what, and its temperature.</string>
+    <string name="tile_device_help">The screen\'s battery: percentage, whether it is charging and with what, and its temperature.</string>
     <string name="tile_greeting">Greeting</string>
     <string name="tile_greeting_help">A big greeting: yours, or the time-of-day one with your name if you set it.</string>
     <string name="tile_greeting_default">Hello!</string>
     <string name="tile_connectivity">Connections</string>
-    <string name="tile_connectivity_help">The screen's Wi-Fi (its network) and Bluetooth (on and paired devices).</string>
+    <string name="tile_connectivity_help">The screen\'s Wi-Fi (its network) and Bluetooth (on and paired devices).</string>
     <string name="gps_no_permission">No location permission: turn it on and your coordinates will show here.</string>
     <string name="gps_waiting">Locating…</string>
     <string name="gps_accuracy">±%1$d m</string>
