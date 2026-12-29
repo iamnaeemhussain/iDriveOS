@@ -1,0 +1,11 @@
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: ¿Qué te gustaría?
+    validations:
+      required: true
+  - type: textarea
+    id: hardware
+    attributes:
+      label: ¿Necesita algún hardware? (sensor, cámara, adaptador…)

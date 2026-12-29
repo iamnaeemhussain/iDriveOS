@@ -1,0 +1,135 @@
+package com.irvingguerra.litedash.feature.music
+
+import android.content.Context
+import android.content.SharedPreferences
+
+/**
+ * La familia de la pantalla (quién hizo su firmware), con lo de audio que es de esa marca. Se reconoce por los paquetes del sistema instalados, nunca por el
+ * nombre del modelo. [GENERIC] = Bluetooth de Android sin chip propio (la mayoría): no lleva recetas.
+ * Lo de la radio de fábrica de cada marca vive en su perfil ([FactoryRadio]) y cómo se reconoce y se abre, en
+ * [FactoryRadioKind] ([factoryRadios]); sus apps de Bluetooth, en los perfiles [FactoryBluetoothKind]; las listas de avisos de la canción, en [BroadcastMeta]. El motor de la música no
+ * nombra marcas: pregunta aquí.
+ */
+internal enum class HeadUnit(
+    val id: String,
+    /**
+     * Su Bluetooth pasa por el mezclador de Android: si Android no tiene audio, de verdad no suena (Lancer de
+     * Irving, 2026-11-13). La calibración no pregunta en cada receta, solo en la última.
+     */
+    val trustsSignal: Boolean = false,
+) {
+    TOPWAY("topway", trustsSignal = true),
+    FYT("fyt", trustsSignal = true),
+    MICRONTEK("microntek"),
+    NWD("nwd"),
+    HCN("hcn"),
+    AUTOCHIPS("autochips"),
+    JANCAR("jancar"),
+    REGLINK("reglink"),
+    CLINKWAY("clinkway"),
+    QF("qf"),
+    GENERIC("generic"),
+    ;
+
+    /** Las recetas de Bluetooth de esta familia, en orden: las de su perfil ([FactoryBluetoothKind.recipes]). */
+    val bluetoothRecipes: List<String> get() = FactoryBluetoothKind.forFamily(this).recipes
+
+    companion object {
+        /** Las apps de Bluetooth de TopWay y de FYT que tocan la música (sus recetas hablan con ellas). */
+        const val TOPWAY_BLUETOOTH = "com.tw.bt"
+        const val FYT_BLUETOOTH = "com.syu.bt"
+
+        /**
+         * La familia por sus paquetes: gana la del Bluetooth de fábrica (una TopWay con ZLink sigue siendo
+         * TopWay) y, sin Bluetooth de marca, la de la radio; sin ninguna, el kernel de NWD (el que lleva su volumen).
+         */
+        fun detect(installed: (String) -> Boolean): HeadUnit =
+            BRAND_BLUETOOTH.firstOrNull { it.family != GENERIC && installed(it.pkg) }?.family
+                ?: factoryRadios.firstOrNull { installed(it.pkg) }?.family
+                ?: NWD.takeIf { installed(NwdRadio.KERNEL_PACKAGE) }
+                ?: GENERIC
+
+        /**
+         * La familia de ESTA pantalla para el motor (sus recetas y su app de Bluetooth): basta con que la app esté
+         * instalada, como hasta la 1.5.15 (hay pantallas chinas que traen `com.tw.bt`/`com.syu.bt` en /data/app, sin la
+         * bandera de sistema). Bloquea: consultas al instalador.
+         */
+        fun of(context: Context): HeadUnit = detect(context::hasPackage)
+
+        /**
+         * La familia para las estadísticas y para contar recetas ([FactoryAudio.family]): solo apps del sistema (una de
+         * marca instalada a mano no hace a la pantalla de esa marca). Bloquea.
+         */
+        fun ofSystem(context: Context): HeadUnit = detect { isSystemApp(context, it) }
+
+        /** La app de Bluetooth de marca instalada que toca la música (criterio de [of]); null si no hay. Bloquea. */
+        fun bluetoothMusicApp(context: Context): String? = bluetoothMusicApps.firstOrNull(context::hasPackage)
+
+        // Perezosas: los perfiles de Bluetooth nombran a HeadUnit al crearse; si al iniciarse HeadUnit leyera la lista de los
+        // perfiles, el que llegara primero (un aviso, la calibración) vería la lista a medias (ProfileInitOrderTest).
+
+        /** Todas las apps de Bluetooth de marca, en orden de prioridad (para la familia en reportes y estadísticas). */
+        val bluetoothApps: List<String> by lazy { BRAND_BLUETOOTH.map { it.pkg } }
+
+        /** Las que tocan la música del celular (las demás son servicios): la fuente Bluetooth sin app enlazada. */
+        val bluetoothMusicApps: List<String> by lazy { BRAND_BLUETOOTH.filter { it.music }.map { it.pkg } }
+
+        /** Las radios de fábrica con perfil, en el orden en que se prueban; si hay varias, gana la primera. */
+        val factoryRadios: List<FactoryRadioKind> = listOf(HcnKind, NwdKind, TopWayKind)
+
+        /** Radios de fábrica que LiteDash controla con su perfil. */
+        val radioApps: List<String> = factoryRadios.map { it.pkg }
+    }
+}
+
+/**
+ * Una radio de fábrica con perfil: su app ([pkg]) y familia, cuándo la FM enlazada es suya, cómo se arma su perfil y su
+ * renglón del reporte. El motor solo pregunta esto (no sabe de marcas).
+ */
+internal abstract class FactoryRadioKind(val pkg: String, val family: HeadUnit) {
+    /** ¿La FM enlazada [linked] se maneja con este perfil? */
+    abstract fun matches(linked: String): Boolean
+
+    /** Solo si la FM no tiene receptor ni servicio de música (si los tiene, se le habla como a cualquier app). */
+    open val needsSilent: Boolean = true
+
+    /**
+     * Arma su perfil en el hilo de los perfiles (reflexión, el PackageManager, el disco); el motor lo abre en el principal
+     * ([FactoryRadio.open]). Null = esta pantalla no lo deja. [onState] recibe la estación; [log] va al registro.
+     */
+    abstract fun create(context: Context, store: SharedPreferences, onState: (BroadcastMeta) -> Unit, log: (String) -> Unit): FactoryRadio?
+
+    /** Su renglón del reporte si esta pantalla es de la marca ([linked] = la FM enlazada, [profile] = el perfil abierto o el último). */
+    abstract fun describe(context: Context, store: SharedPreferences, linked: String?, profile: FactoryRadio?, bluetoothRecipe: String?): String?
+}
+
+/** HCN (`com.hcn.autoradio`): tiene receptor, pero no dice la estación ni arranca con él: lleva perfil aunque no esté "callada". */
+private object HcnKind : FactoryRadioKind(HcnRadio.PACKAGE, HeadUnit.HCN) {
+    override fun matches(linked: String) = linked == pkg
+    override val needsSilent = false
+    override fun create(context: Context, store: SharedPreferences, onState: (BroadcastMeta) -> Unit, log: (String) -> Unit) =
+        HcnRadio(context, onState, log)
+    override fun describe(context: Context, store: SharedPreferences, linked: String?, profile: FactoryRadio?, bluetoothRecipe: String?) =
+        HcnRadio.describe(context, profile as? HcnRadio).takeIf { linked == pkg }
+}
+
+/** NWD (`com.nwd.radio…`): por su sintonizador, sus ajustes y sus avisos del sistema. */
+private object NwdKind : FactoryRadioKind(NwdRadio.PACKAGE, HeadUnit.NWD) {
+    override fun matches(linked: String) = linked.startsWith(pkg)
+    override fun create(context: Context, store: SharedPreferences, onState: (BroadcastMeta) -> Unit, log: (String) -> Unit) =
+        NwdRadio(context, onState, log)
+    override fun describe(context: Context, store: SharedPreferences, linked: String?, profile: FactoryRadio?, bluetoothRecipe: String?) =
+        NwdRadio.describe(context, profile as? NwdRadio).takeIf { linked?.startsWith(pkg) == true }
+}
+
+/**
+ * TopWay (`com.tw.radio`): cualquier FM "callada" en una pantalla con su enlace TWUtil; se abre con seguro
+ * ([OpenGuard]). Su renglón va siempre que la pantalla traiga el enlace.
+ */
+private object TopWayKind : FactoryRadioKind(TopWayRadio.PACKAGE, HeadUnit.TOPWAY) {
+    override fun matches(linked: String) = TopWayRadio.available
+    override fun create(context: Context, store: SharedPreferences, onState: (BroadcastMeta) -> Unit, log: (String) -> Unit) =
+        TopWayRadio.openGuarded(store, onState, log)
+    override fun describe(context: Context, store: SharedPreferences, linked: String?, profile: FactoryRadio?, bluetoothRecipe: String?) =
+        TopWayRadio.describe(store, profile as? TopWayRadio, bluetoothRecipe).takeIf { TopWayRadio.available }
+}

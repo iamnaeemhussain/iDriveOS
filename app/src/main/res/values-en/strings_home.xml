@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Road: how the speed shows -->
+    <string name="road_speed">Speed</string>
+    <string name="road_speed_text">Number only</string>
+    <string name="road_speed_gauge">Speedometer</string>
+    <string name="road_speed_show">Show speed</string>
+    <!-- Trip -->
+    <string name="trip_time">Time</string>
+    <string name="trip_average">Average</string>
+    <string name="road_trip_distance">Distance</string>
+    <string name="trip_heading">Heading</string>
+    <!-- Compass points for the heading, from north, clockwise -->
+    <string-array name="compass_points">
+        <item>N</item>
+        <item>NE</item>
+        <item>E</item>
+        <item>SE</item>
+        <item>S</item>
+        <item>SW</item>
+        <item>W</item>
+        <item>NW</item>
+    </string-array>
+    <!-- A number with its unit ("12.3 km") and two pieces on one line ("Insurance · in 3 days") -->
+    <string name="value_with_unit">%1$s %2$s</string>
+    <string name="two_parts">%1$s · %2$s</string>
+    <!-- Weather: temperature and the day's high / low -->
+    <string name="weather_degrees">%1$d°</string>
+    <string name="weather_range">%1$d° / %2$d°</string>
+    <string name="page_n">Page %1$d</string>
+    <string name="page_add">Add page</string>
+    <string name="page_remove">Remove page</string>
+    <string name="page_move_to">Move to page</string>
+    <string name="page_no_room">It doesn\'t fit on that page</string>
+    <string name="page_remove_question">Remove page %1$d?</string>
+    <string name="page_remove_message">Its widgets go away; your other pages stay.</string>
+    <string name="page_background_title">Background of page %1$d</string>
+    <string name="page_background_image">Image</string>
+    <string name="page_background_map">Map</string>
+    <string name="map_backdrop_help">The map follows you behind your widgets, with you in the free space. Its style is the one in Settings → Navigation; without internet it uses your offline areas.</string>
+    <string name="map_backdrop_has_widget">This page has a Map widget: with the map background you\'d see two maps.</string>
+    <string name="map_backdrop_remove_widget">Remove the Map widget</string>
+    <string name="apps_loading">Loading apps…</string>
+    <string name="whats_new">What\'s new</string>
+    <string name="whats_new_text">Find my car: with iDriveOS Connect, your phone knows where you left it.</string>
+</resources>

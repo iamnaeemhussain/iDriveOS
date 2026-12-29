@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="weather_switch">Погода</string>
+    <string name="reminder_pick_date">Коли термін «%1$s»?</string>
+    <string name="tab_home">Головний екран</string>
+    <string name="tab_interface">Інтерфейс</string>
+    <string name="accent_title">Колір інтерфейсу</string>
+    <string name="accent_help">Перемикачі, кнопки, відтворення та індикатори прогресу. Картки й фон залишаються без змін.</string>
+    <string name="cards_title">Картки</string>
+    <string name="cards_help">Який вигляд мають картки в усьому застосунку: їхній колір і чи просвічує фон.</string>
+    <string name="cards_solid">Суцільні</string>
+    <string name="cards_glass">Скло</string>
+    <string name="cards_opacity">Наскільки видно</string>
+    <string name="cards_frosted">Матові</string>
+    <string name="cards_glass_help">Шпалери просвічуються розмитими за кожною карткою; поверх карти на тлі карта виглядає приглушеною.</string>
+    <string name="cards_border">Рамка віджетів</string>
+    <string name="cards_border_none">Без рамки</string>
+    <string name="cards_border_thin">Тонка</string>
+    <string name="cards_border_thick">Товста</string>
+    <string name="cards_border_interface">Колір інтерфейсу</string>
+    <string name="glass_depth">Товщина скла</string>
+    <string name="glass_depth_thin">Тонке</string>
+    <string name="glass_depth_medium">Середнє</string>
+    <string name="glass_depth_thick">Товсте</string>
+    <string name="cards_themes">Поєднання</string>
+    <string name="language_search">Знайдіть свою мову</string>
+    <string name="language_not_found">Цієї мови ще немає. Допоможіть перекласти на litedash.dev/en/translate.</string>
+    <string name="factory_look">За замовчуванням</string>
+    <string name="tab_language_units">Мова й одиниці</string>
+    <string name="tab_theme_brightness">Тема й яскравість</string>
+    <plurals name="language_show_all">
+        <item quantity="one">Показати мову (%d)</item>
+        <item quantity="few">Показати всі мови (%d)</item>
+        <item quantity="many">Показати всі мови (%d)</item>
+        <item quantity="other">Показати всі мови (%d)</item>
+    </plurals>
+    <string name="language_show_less">Згорнути</string>
+</resources>

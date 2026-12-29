@@ -1,0 +1,43 @@
+<resources>
+    <string name="player_name">Reproductor de iDriveOS</string>
+    <string name="player_channel">Música</string>
+    <string name="player_play">Reproducir</string>
+    <string name="player_pause">Pausa</string>
+    <string name="player_next">Siguiente</string>
+    <string name="player_previous">Anterior</string>
+    <string name="player_cannot_play">No se pudo reproducir. Prueba otra estación o revisa la conexión.</string>
+    <string name="player_cannot_open_track">No se pudo abrir esta canción.</string>
+    <string name="player_timeout">La estación no responde. Prueba otra.</string>
+    <string name="player_no_focus">Otra app tiene el audio. Toca play otra vez.</string>
+    <string name="library_no_drive">Conecta una memoria USB con música</string>
+    <string name="library_no_permission">iDriveOS necesita permiso para leer la música de la memoria</string>
+    <string name="library_grant">Dar permiso</string>
+    <string name="library_loading">Leyendo la memoria…</string>
+    <string name="library_folders">Carpetas</string>
+    <string name="library_artists">Artistas</string>
+    <string name="library_albums">Álbumes</string>
+    <string name="library_all">Todas</string>
+    <string name="library_play_all">Tocar todo</string>
+    <plurals name="library_songs">
+        <item quantity="one">%1$d canción</item>
+        <item quantity="other">%1$d canciones</item>
+    </plurals>
+    <string name="library_unknown">Sin nombre</string>
+    <string name="library_capped">Se muestran %1$s canciones</string>
+    <string name="library_root">Raíz de la memoria</string>
+    <string name="radio_nearby">Cerca de ti</string>
+    <string name="radio_favorites">Favoritas</string>
+    <string name="radio_search_tab">Buscar</string>
+    <string name="radio_search_hint">Nombre de la estación</string>
+    <string name="radio_search_help">Escribe el nombre de una estación</string>
+    <string name="radio_loading">Buscando estaciones…</string>
+    <string name="radio_none">No se encontraron estaciones. Revisa la conexión a internet.</string>
+    <string name="radio_no_location">Sin ubicación: estas son las más escuchadas de tu país. Para ver las de tu zona, da el permiso de ubicación en Ajustes → Módulos → Permisos.</string>
+    <string name="radio_no_favorites">Toca la estrella de una estación para tenerla aquí.</string>
+    <string name="radio_km">%1$d km</string>
+    <string name="library_pick_folder">Elegir carpeta</string>
+    <string name="library_clear_folder">Quitar carpeta</string>
+    <string name="library_pick_folder_help">Si tu música está en la memoria pero no aparece, elige su carpeta: iDriveOS la recordará.</string>
+    <string name="library_unreadable">Veo la memoria %1$s, pero tu pantalla no deja leer sus canciones. Elige su carpeta y iDriveOS la recordará.</string>
+    <string name="library_browse_memory">¿No se abrió? Buscar en la memoria</string>
+</resources>

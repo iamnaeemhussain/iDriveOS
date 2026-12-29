@@ -1,0 +1,101 @@
+package com.irvingguerra.litedash.feature.music
+
+/**
+ * Lo que suena según un aviso (broadcast) de otra app: las de Bluetooth de muchas pantallas
+ * chinas no publican sesión de medios pero sí avisan la canción así. Campos null = el aviso no
+ * lo dijo (los de solo estado o solo tiempo se juntan con el anterior en [over]).
+ */
+data class BroadcastMeta(
+    val title: String?,
+    val artist: String?,
+    val playing: Boolean?,
+    /** La app que avisa, si lo manda en los extras. */
+    val pkg: String?,
+    /** El aviso es de la música por Bluetooth (AVRCP o la app BT de la pantalla). */
+    val bluetooth: Boolean,
+) {
+    /** Este aviso encima de [prev] (de la misma app): lo que no trae se toma del anterior. */
+    fun over(prev: BroadcastMeta?): BroadcastMeta {
+        if (prev == null || prev.pkg != pkg || prev.bluetooth != bluetooth) return this
+        // Canción nueva sin artista: no heredar el de la anterior.
+        val sameSong = title == null || title == prev.title
+        return copy(
+            title = title ?: prev.title,
+            artist = artist ?: prev.artist.takeIf { sameSong },
+            playing = playing ?: prev.playing,
+        )
+    }
+
+    companion object {
+        private const val POWERAMP = "com.maxmpz.audioplayer"
+
+        /** Avisos conocidos: reproductores comunes y apps BT de pantallas. */
+        val ACTIONS = listOf(
+            // Reproductores
+            "com.android.music.metachanged", "com.android.music.playstatechanged",
+            "com.spotify.music.metadatachanged", "com.spotify.music.playbackstatechanged",
+            "com.tbig.playerpro.metachanged", "com.tbig.playerpro.playstatechanged",
+            "com.maxmpz.audioplayer.TRACK_CHANGED", "com.maxmpz.audioplayer.STATUS_CHANGED",
+            "com.htc.music.metachanged", "com.htc.music.playstatechanged",
+            "com.sec.android.app.music.metachanged", "com.miui.player.metachanged",
+            "com.andrew.apollo.metachanged", "com.andrew.apollo.playstatechanged",
+            "com.jrtstudio.AnotherMusicPlayer.metachanged", "com.jrtstudio.music.metachanged",
+            "com.doubleTwist.androidPlayer.metachanged", "com.real.IMP.metachanged",
+            "com.amazon.mp3.metachanged", "fm.last.android.metachanged",
+            "deezer.android.app.metachanged", "com.lge.music.metachanged",
+            "com.sonyericsson.music.metachanged", "com.rdio.android.metachanged",
+            "com.samsung.sec.android.MusicPlayer.metachanged", "com.nullsoft.winamp.metachanged",
+            "org.videolan.vlc.metachanged",
+            // Bluetooth (AVRCP) de Android y de pantallas chinas
+            AndroidAvrcpBluetooth.TRACK_EVENT,
+            "com.android.bluetooth.a2dpsink.action.METADATA_CHANGED",
+            "com.android.music.bluetooth.metachanged",
+            "com.microntek.music.report", "com.microntek.bt.report",
+            "com.syu.bt.music.id3", "com.syu.ms.bt.id3",
+            "com.goodocom.gocsdk.music.info", "com.goodocom.gocsdk.action.MUSIC_INFO",
+            "com.ts.bt.music.info", "com.fyt.bt.music.id3",
+            "com.autochips.bluetooth.MUSIC_INFO", "com.autochips.bt.music.id3",
+            "com.nwd.action.ACTION_BT_MUSIC_ID3",
+            AutochipsBluetooth.MEDIA, AutochipsBluetooth.PLAYBACK, ClinkwayBluetooth.INFO, ClinkwayBluetooth.STATE,
+            NwdBluetooth.ID3, NwdBluetooth.PLAY, NwdBluetooth.PAUSE, QfBluetooth.INFO,
+        )
+
+        /** Lee un aviso; null si no dice nada útil (ni canción ni estado). */
+        fun parse(action: String, extras: Map<String, Any?>): BroadcastMeta? {
+            // Los avisos con claves propias los lee su perfil de Bluetooth; los demás (o si el perfil no halla nada suyo), con
+            // las claves de siempre.
+            // Poweramp (PowerampAPI, build 948+): la canción en `title`/`artist` sueltos (además del Bundle `track`) y el
+            // estado como `paused`; no dice su paquete.
+            val meta = FactoryBluetoothKind.readers[action]?.readBroadcast(action, extras) ?: BroadcastMeta(
+                title = extras.text("track", "title", "song", "name", "id3_title", "music_title", "TITLE"),
+                artist = extras.text("artist", "singer", "id3_artist", "music_artist", "ARTIST"),
+                playing = sequenceOf("playing", "isPlaying", "playstate").firstNotNullOfOrNull { playingFlag(extras[it]) }
+                    ?: (extras["paused"] as? Boolean)?.not(),
+                pkg = extras.text("package", "packageName", "pkg") ?: POWERAMP.takeIf { action.startsWith("$it.") },
+                bluetooth = isBluetooth(action),
+            )
+            return meta.takeIf { it.title != null || it.artist != null || it.playing != null }
+        }
+
+        // "gocsdk" es la pila Bluetooth de Goodocom.
+        private val BLUETOOTH_WORDS = listOf("bluetooth", ".bt.", "_bt_", "avrcp", "a2dp", "gocsdk")
+
+        private fun isBluetooth(action: String): Boolean {
+            val a = action.lowercase()
+            return BLUETOOTH_WORDS.any { it in a }
+        }
+    }
+}
+
+/** El primer texto de los extras de un aviso con alguna de [keys]; las apps mandan "Not Provided" o "unknown" cuando no saben. */
+internal fun Map<String, Any?>.text(vararg keys: String): String? = keys.firstNotNullOfOrNull { k ->
+    (this[k] as? String)?.trim()?.takeIf { it.isNotEmpty() && !it.equals("Not Provided", true) && !it.equals("unknown", true) }
+}
+
+/** Sonando: true/false, 1 (o 3 = PlaybackState.STATE_PLAYING) o "playing"/"true"/"1". */
+internal fun playingFlag(v: Any?): Boolean? = when (v) {
+    is Boolean -> v
+    is Number -> v.toInt().let { it == 1 || it == 3 }
+    is String -> v.equals("true", true) || v == "1" || v.equals("playing", true)
+    else -> null
+}
