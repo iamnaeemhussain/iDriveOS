@@ -86,7 +86,7 @@ jobs:
           {
             echo "### CI: errores de este build (commit ${{ github.sha }})"
             echo '```'
-            grep -E "^e: |error:|FAILED" "$log" | head -120
+            grep -E "^e: |error:|FAILED" -A 3 "$log" | head -160
             echo '```'
           } > /tmp/errores.md
           gh pr comment "$PR_NUMBER" --body-file /tmp/errores.md || echo "::warning::No se pudo publicar el comentario de errores en el PR"

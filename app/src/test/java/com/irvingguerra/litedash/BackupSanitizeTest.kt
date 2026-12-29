@@ -26,16 +26,16 @@ class BackupSanitizeTest {
     fun profilePagesLoseWidgetNumbers() {
         val text = JSONArray().put(JSONObject().put("pages", JSONArray().put(JSONObject().put("layout", hostLayout)))).toString()
         val layout = layoutIn(Backup.sanitizeStoredLayouts(text), inPages = true)
-        assertFalse(layout.contains("w=12"))
-        assertTrue(layout.contains("p=com.example.widget/.Widget;h=12"))
+        assertFalse(layout, layout.contains("w=12"))
+        assertTrue(layout, layout.contains("p=com.example.widget/.Widget;h=12"))
     }
 
     @Test
     fun myDesignLayoutLosesWidgetNumber() {
         val text = JSONArray().put(JSONObject().put("layout", hostLayout)).toString()
         val layout = layoutIn(Backup.sanitizeStoredLayouts(text), inPages = false)
-        assertFalse(layout.contains("w=12"))
-        assertTrue(layout.contains("p=com.example.widget/.Widget;h=12"))
+        assertFalse(layout, layout.contains("w=12"))
+        assertTrue(layout, layout.contains("p=com.example.widget/.Widget;h=12"))
     }
 
     @Test
