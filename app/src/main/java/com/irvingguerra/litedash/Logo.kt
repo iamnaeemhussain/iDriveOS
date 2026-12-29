@@ -957,7 +957,7 @@ fun WallpaperSettings(prefs: Preferences, key: String? = null) {
         val credit = list.firstOrNull { it.id == chosen }?.credit
         when {
             failed -> Label(downloadError(R.string.wallpaper_failed), Typography.small, c.danger)
-            !credit.isNullOrBlank() && credit != OWN_CREDIT -> Label(stringResource(R.string.wallpaper_credit, credit), Typography.small, c.textMuted)
+            !credit.isNullOrBlank() && !isOwnCredit(credit) -> Label(stringResource(R.string.wallpaper_credit, credit), Typography.small, c.textMuted)
         }
         Label(stringResource(R.string.wallpaper_own), Typography.label, c.textMuted)
     }
@@ -1201,8 +1201,11 @@ private fun placeSafely(context: Context, key: String?) {
     }
 }
 
-/** El crédito de los fondos hechos por LiteDash en index.json: ese no se muestra. */
+/** El crédito de los fondos propios en index.json: ese no se muestra. */
 internal const val OWN_CREDIT = "iDriveOS"
+
+/** Crédito propio: el de ahora («iDriveOS») o el de antes («LiteDash», en los catálogos que aún se sirven tal cual). */
+internal fun isOwnCredit(credit: String): Boolean = credit == OWN_CREDIT || credit == "LiteDash"
 
 /** Ancho de cada miniatura de los fondos de LiteDash (16:9). */
 private val WALLPAPER_THUMB_WIDTH = 144.dp

@@ -15,20 +15,27 @@ import org.junit.Test
 class BackupSanitizeTest {
     private val hostLayout = "hw-1\thostWidget\t0\t0\t4\t4\tw=12;p=com.example.widget/.Widget\t"
 
+    // Se lee el acomodo ya decodificado: el JSON escrito escapa las barras («\/») y un «contains» sobre el
+    // texto crudo pelearía con eso en vez de con lo que importa.
+    private fun layoutIn(cleaned: String, inPages: Boolean): String {
+        val first = JSONArray(cleaned).getJSONObject(0)
+        return if (inPages) first.getJSONArray("pages").getJSONObject(0).getString("layout") else first.getString("layout")
+    }
+
     @Test
     fun profilePagesLoseWidgetNumbers() {
         val text = JSONArray().put(JSONObject().put("pages", JSONArray().put(JSONObject().put("layout", hostLayout)))).toString()
-        val cleaned = Backup.sanitizeStoredLayouts(text)
-        assertFalse(cleaned.contains("w=12"))
-        assertTrue(cleaned.contains("p=com.example.widget/.Widget;h=12"))
+        val layout = layoutIn(Backup.sanitizeStoredLayouts(text), inPages = true)
+        assertFalse(layout.contains("w=12"))
+        assertTrue(layout.contains("p=com.example.widget/.Widget;h=12"))
     }
 
     @Test
     fun myDesignLayoutLosesWidgetNumber() {
         val text = JSONArray().put(JSONObject().put("layout", hostLayout)).toString()
-        val cleaned = Backup.sanitizeStoredLayouts(text)
-        assertFalse(cleaned.contains("w=12"))
-        assertTrue(cleaned.contains("p=com.example.widget/.Widget;h=12"))
+        val layout = layoutIn(Backup.sanitizeStoredLayouts(text), inPages = false)
+        assertFalse(layout.contains("w=12"))
+        assertTrue(layout.contains("p=com.example.widget/.Widget;h=12"))
     }
 
     @Test

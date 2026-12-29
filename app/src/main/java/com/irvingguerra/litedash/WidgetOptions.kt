@@ -157,7 +157,7 @@ object WidgetFlags {
         data.split(';').filter { part -> part.isNotEmpty() && keys.none { part.startsWith("$it=") } }.joinToString(";")
 
     /** El color de la tarjeta propio de una pieza, como ARGB; null = el de la app. */
-    fun tileCardArgb(data: String): Int? = value(data, TCARD)?.toIntOrNull(16)
+    fun tileCardArgb(data: String): Int? = value(data, TCARD)?.toLongOrNull(16)?.toInt()
 
     /** La opacidad propia de la tarjeta de una pieza (0–100); null = la de la app. */
     fun tileCardAlphaPercent(data: String): Int? = value(data, TALPHA)?.toIntOrNull()?.coerceIn(0, 100)

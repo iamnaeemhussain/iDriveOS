@@ -67,7 +67,7 @@ internal fun parseWallpapers(text: String): List<WallpaperChoice>? = try {
         val photo = when (o.optString("kind")) {
             "photo" -> true
             "color" -> false
-            else -> credit.isNotBlank() && credit != OWN_CREDIT
+            else -> credit.isNotBlank() && !isOwnCredit(credit)
         }
         WallpaperChoice(o.getString("id"), credit, photo)
     }.filter { it.id.matches(SAFE_ID) }

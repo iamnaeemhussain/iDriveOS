@@ -339,7 +339,7 @@ class BackupTest {
         assertEquals(null, Backup.undoneLine(app.files))
         assertFalse(app.start())
         val line = Backup.undoneLine(app.files)!!
-        assertTrue(line, Regex("""Respaldo: se deshizo el \d{4}-\d\d-\d\d \d\d:\d\d \(LiteDash no duró 10 s abierta\)""").matches(line))
+        assertTrue(line, Regex("""Respaldo: se deshizo el \d{4}-\d\d-\d\d \d\d:\d\d \(iDriveOS no duró 10 s abierta\)""").matches(line))
         // Uno que sí se quedó: ya no se dice.
         app.arm(otherBackup())
         assertTrue(app.start())
