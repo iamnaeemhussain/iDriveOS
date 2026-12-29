@@ -423,7 +423,7 @@ private fun readConnectivity(context: Context): ConnectivityInfo {
     val app = context.applicationContext
     val manager = app.getSystemService(ConnectivityManager::class.java)
     val onWifi = runCatching {
-        manager?.activeNetwork?.let { network -> manager.getNetworkCapabilities(network)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true }
+        manager?.activeNetwork?.let { network -> manager.getNetworkCapabilities(network)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true } == true
     }.getOrDefault(false)
     val wifi = app.getSystemService(WifiManager::class.java)
     val wifiEnabled = runCatching { wifi?.isWifiEnabled == true }.getOrDefault(false)
