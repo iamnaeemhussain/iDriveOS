@@ -24,7 +24,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Compilar, lint y pruebas
-        run: ./gradlew assemblePlayDebug assembleGithubRelease :benchmark:assembleBenchmark lint test --console=plain
+        run: |
+          set -o pipefail
+          ./gradlew assemblePlayDebug assembleGithubRelease :benchmark:assembleBenchmark lint test --console=plain 2>&1 | tee "$RUNNER_TEMP/build.log"
 
       # APKs descargables para probar en un dispositivo (iDriveOS): se suben aunque
       # lint o las pruebas fallen, para poder instalar esta compilación tal cual.
@@ -39,6 +41,34 @@ jobs:
             app/build/outputs/apk/github/release/app-github-release.apk
             app/build/outputs/apk/play/debug/app-play-debug.apk
           if-no-files-found: warn
+
+      # Diagnóstico (iDriveOS): el log completo va al artifact `build-log`, su cola
+      # al resumen del job y las líneas de error como anotaciones, para poder leer
+      # un fallo sin descargar el ZIP de logs de la corrida.
+      - name: Log del build
+        if: always()
+        run: |
+          log="$RUNNER_TEMP/build.log"
+          [ -f "$log" ] || exit 0
+          cp "$log" build-ci.log
+          {
+            echo "### Build log (últimas 300 líneas)"
+            echo '```'
+            tail -n 300 "$log"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          grep -E "^e: |error:|FAILED|What went wrong|Execution failed" "$log" | head -40 | while IFS= read -r line; do
+            line=${line//%/\%25}
+            echo "::error::$line"
+          done || true
+
+      - name: Log completo (artifact)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build-ci.log
+          if-no-files-found: ignore
 
       - name: Presupuesto de tamaño
         run: |
