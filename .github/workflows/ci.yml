@@ -63,7 +63,7 @@ jobs:
           emit() { while IFS= read -r line; do line=${line//%/\%25}; echo "::error::$line"; done; }
           # Bloque completo de "What went wrong" (ahí vive la causa de aapt2/Gradle)
           awk '/^\* What went wrong:/{f=1} f{print} f&&/^$/{c++} c==2{exit}' "$log" | emit || true
-          grep -E "^e: |error:|FAILED|aapt|not found|duplicate|caused by|non-zero|failed linking|invalid|Lint found" "$log" | head -15 | emit || true
+          grep -E "^e: |Error:|error:|FAILED|aapt|not found|duplicate|caused by|non-zero|failed linking|invalid|Lint found" "$log" | head -15 | emit || true
 
       - name: Log completo (artifact)
         if: always()
@@ -86,7 +86,7 @@ jobs:
           {
             echo "### CI: errores de este build (commit ${{ github.sha }})"
             echo '```'
-            grep -E "^e: |error:|FAILED" -A 3 "$log" | head -160
+            grep -E "^e: |Error:|error:|FAILED" -A 3 "$log" | head -200
             echo '```'
           } > /tmp/errores.md
           gh pr comment "$PR_NUMBER" --body-file /tmp/errores.md || echo "::warning::No se pudo publicar el comentario de errores en el PR"

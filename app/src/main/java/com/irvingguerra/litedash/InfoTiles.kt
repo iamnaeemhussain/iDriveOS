@@ -419,6 +419,7 @@ fun DeviceTile() {
 // ── Conexiones ───────────────────────────────────────────────────────────────
 
 /** Wi-Fi y Bluetooth de ahora, leídos donde no estorban (cada 5 s, fuera del hilo principal). */
+@SuppressLint("MissingPermission") // sin permiso el SSID sale tapado y el Bluetooth lee null: runCatching degrada
 private fun readConnectivity(context: Context): ConnectivityInfo {
     val app = context.applicationContext
     val manager = app.getSystemService(ConnectivityManager::class.java)
