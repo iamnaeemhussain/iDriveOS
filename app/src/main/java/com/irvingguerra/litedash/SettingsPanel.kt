@@ -190,7 +190,7 @@ private fun SystemDeviceSettings(d: Dependencies, revision: Int, startTab: Strin
     }
     var tab by remember(startTab) { mutableStateOf(startTab) }
     val shown = available.firstOrNull { it.first == tab }?.first ?: available.first().first
-    Segmented(available.map { (key, title) -> key to stringResource(title) }, shown) { tab = it }
+    Segmented(available.map { (key, title) -> key to stringResource(title) }, shown, { tab = it })
     when (shown) {
         "modules" -> Modules(d, revision, open = { tab = it })
         "wheel" -> {

@@ -399,10 +399,13 @@ private fun WidgetOptionRows(d: Dependencies, tile: Tile, apps: List<App>, onPic
                 compact = true,
                 onDone = { d.dashboard.setData(tile.id, WidgetFlags.put(tile.data, WidgetFlags.GREETING_TEXT, text.trim().ifEmpty { null })) },
             )
-            if (text.isNotBlank()) Button(stringResource(R.string.greeting_text_clear)) {
-                text = ""
-                d.dashboard.setData(tile.id, WidgetFlags.put(tile.data, WidgetFlags.GREETING_TEXT, null))
-            }
+            if (text.isNotBlank()) Button(
+                stringResource(R.string.greeting_text_clear),
+                {
+                    text = ""
+                    d.dashboard.setData(tile.id, WidgetFlags.put(tile.data, WidgetFlags.GREETING_TEXT, null))
+                },
+            )
             if (d.prefs.driverName == null) Label(stringResource(R.string.greeting_text_no_name), Typography.small, c.textMuted)
         }
         TileTypes.PHONE -> {
@@ -468,7 +471,8 @@ internal fun TileCardRows(d: Dependencies, tile: Tile) {
 @Composable
 internal fun TileRestoreDefaultsButton(d: Dependencies, tile: Tile, keys: List<String>) {
     if (tile.type in NO_CARD_OPTIONS) return
-    Button(stringResource(R.string.tile_restore_defaults)) {
-        d.dashboard.setData(tile.id, WidgetFlags.strip(tile.data, *keys.toTypedArray()))
-    }
+    Button(
+        stringResource(R.string.tile_restore_defaults),
+        { d.dashboard.setData(tile.id, WidgetFlags.strip(tile.data, *keys.toTypedArray())) },
+    )
 }
