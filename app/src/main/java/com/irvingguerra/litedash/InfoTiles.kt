@@ -195,7 +195,7 @@ private fun rememberAzimuth(): Float? {
             context.getSystemService(android.view.WindowManager::class.java)?.defaultDisplay?.rotation
         }.getOrNull() ?: Surface.ROTATION_0
         val rotationSensor = sensors.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
-        val accelSensor = if (rotationSensor == null) sensors.getDefaultSensor(Sensor.TYPE_ACCELERATION) else null
+        val accelSensor = if (rotationSensor == null) sensors.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) else null
         val magSensor = if (rotationSensor == null) sensors.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD) else null
         if (rotationSensor == null && (accelSensor == null || magSensor == null)) return@DisposableEffect onDispose {}
         val matrix = FloatArray(9)
@@ -219,7 +219,7 @@ private fun rememberAzimuth(): Float? {
                         SensorManager.getRotationMatrixFromVector(matrix, event.values)
                         true
                     }
-                    Sensor.TYPE_ACCELERATION -> {
+                    Sensor.TYPE_ACCELEROMETER -> {
                         accel = event.values.clone()
                         haveAccel = true
                         haveAccel && haveMag && SensorManager.getRotationMatrix(matrix, FloatArray(9), accel, mag)
